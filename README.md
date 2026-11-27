@@ -20,8 +20,9 @@ tarjeta del alumno con su saldo y puedes **dar** o **cobrar** GYP Dollars en dos
 4. **SQL Editor** → pegar `supabase/seguridad.sql` → Run. Registra como profesores a las cuentas que
    ya existen y deja todo bloqueado para el resto. Revisa la tabla `profesores`: borra a quien no sea profesor.
    Para agregar un profesor después, ver el final de `seguridad.sql`.
-5. **Authentication → Sign In / Providers**: desactivar "Allow new users to sign up".
-6. `src/app/config.ts` ya apunta al proyecto gyp-banco.
+5. **SQL Editor** → pegar `supabase/reemplazar-tarjeta.sql` → Run (botón **Reponer** tarjeta).
+6. **Authentication → Sign In / Providers**: desactivar "Allow new users to sign up".
+7. `src/app/config.ts` ya apunta al proyecto gyp-banco.
 
 ## 2. Probar en el computador
 ```bash
@@ -39,6 +40,9 @@ Cada `push` a `main` publica en `https://jaimevergara.github.io/gyp-banco/`
 2. En **NFC Tools** (iPhone/Android): *Escribir → Añadir registro → URL* → pegar → grabar.
 3. Recomendado: *Otros → Bloquear etiqueta* para que nadie la regrabe (es permanente).
 4. El botón **QR** genera la misma URL como código QR (para teléfonos sin NFC).
+5. **Tarjeta perdida o dañada**: en **Alumnos → Reponer** se crea un código nuevo para el mismo alumno
+   (conserva saldo e historial y queda activa). La etiqueta antigua deja de funcionar al instante;
+   graba la nueva URL en otra etiqueta.
 
 > Usa datos inventados en pruebas. Si cambias de dominio, configura `urlEtiquetas` en
 > `config.ts` antes de grabar las etiquetas definitivas.

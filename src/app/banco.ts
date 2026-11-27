@@ -158,6 +158,27 @@ export class Banco {
     if (error) throw error;
   }
 
+  /** Código nuevo para el mismo alumno: conserva saldo e historial y anula la etiqueta anterior. */
+  async reemplazarTarjeta(alumno: Alumno): Promise<Alumno> {
+    if (this.demo()) {
+      const datos = this.datosDemo();
+      const a = datos.alumnos.find((x) => x.id === alumno.id);
+      if (!a) throw new Error('Tarjeta no registrada');
+      a.codigo = generarCodigo();
+      a.activo = true;
+      this.guardarDemo(datos);
+      return { ...a };
+    }
+    const { data, error } = await this.client.rpc('reemplazar_tarjeta', { p_alumno_id: alumno.id });
+    if (error) {
+      if (error.message.includes('Could not find the function')) {
+        throw new Error('Falta ejecutar supabase/reemplazar-tarjeta.sql en Supabase');
+      }
+      throw new Error(traducirError(error.message));
+    }
+    return data as Alumno;
+  }
+
   // ===== Dinero =====
   /** Suma (monto > 0) o descuenta (monto < 0) GYP Dollars. Devuelve el alumno con su saldo nuevo. */
   async mover(codigo: string, monto: number, motivo: string): Promise<Alumno> {

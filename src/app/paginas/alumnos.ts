@@ -74,7 +74,31 @@ import { Alumno, Banco, formatoGyp, iniciales, tono } from '../banco';
               <button class="btn chico" (click)="cambiarActivo(a)">
                 <app-icono [nombre]="a.activo ? 'bloqueado' : 'energia'" /> {{ a.activo ? 'Bloquear' : 'Activar' }}
               </button>
+              <button class="btn chico" (click)="confirmando.set(confirmando() === a.id ? '' : a.id)">
+                <app-icono nombre="tarjeta" /> Reponer
+              </button>
             </div>
+            @if (confirmando() === a.id) {
+              <div class="aviso-reemplazo">
+                <strong>¿Reemplazar la tarjeta de {{ a.nombre.split(' ')[0] }}?</strong>
+                <p>
+                  Se crea un código nuevo. La tarjeta actual <b>deja de funcionar</b> de inmediato.
+                  El saldo ({{ gyp(a.saldo) }}) y el historial se conservan.
+                </p>
+                <div class="botones">
+                  <button class="btn chico" (click)="confirmando.set('')">Cancelar</button>
+                  <button class="btn chico peligro" [disabled]="reemplazando()" (click)="reemplazar(a)">
+                    {{ reemplazando() ? 'Reemplazando…' : 'Sí, reemplazar' }}
+                  </button>
+                </div>
+              </div>
+            }
+            @if (reemplazada() === a.id) {
+              <div class="aviso-reemplazo listo">
+                <strong><app-icono nombre="check" /> Tarjeta nueva lista</strong>
+                <p>Graba la nueva URL en la etiqueta nueva (botón “URL NFC”) o usa el QR de abajo. La anterior ya no sirve.</p>
+              </div>
+            }
             @if (qr()?.id === a.id) {
               <div class="qr">
                 <img [src]="qr()!.imagen" alt="Código QR de la tarjeta" />
@@ -110,6 +134,9 @@ export class Alumnos implements OnInit {
   readonly copiado = signal('');
   readonly guardando = signal(false);
   readonly qr = signal<{ id: string; imagen: string } | null>(null);
+  readonly confirmando = signal('');
+  readonly reemplazando = signal(false);
+  readonly reemplazada = signal('');
   nombre = '';
   curso = '';
   saldoInicial: number | null = 0;
@@ -149,6 +176,24 @@ export class Alumnos implements OnInit {
       this.error.set((e as Error).message);
     }
     this.cargar();
+  }
+
+  async reemplazar(a: Alumno) {
+    this.reemplazando.set(true);
+    this.error.set('');
+    try {
+      const nuevo = await this.banco.reemplazarTarjeta(a);
+      this.confirmando.set('');
+      this.reemplazada.set(a.id);
+      this.copiado.set('');
+      await this.cargar();
+      this.qr.set(null);
+      await this.verQr(nuevo); // muestra de inmediato el QR con el código nuevo
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.reemplazando.set(false);
+    }
   }
 
   // El QR lleva la misma URL que la etiqueta NFC: la cámara del teléfono lo abre igual.

@@ -283,8 +283,8 @@ a.tarjeta { color: inherit; }
 .persona-datos span { font-size: 14px; color: var(--tenue); }
 .persona-saldo { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .persona-saldo strong { font-size: 18px; }
-.persona-acciones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.persona-acciones .btn { flex-direction: column; gap: 4px; padding: 10px 4px; font-size: 12px; }
+.persona-acciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.persona-acciones .btn { flex-direction: column; gap: 4px; padding: 10px 2px; font-size: 12px; white-space: nowrap; }
 .qr { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border-radius: 14px; background: var(--bg); }
 .qr img { width: 220px; height: 220px; border-radius: 8px; background: #fff; }
 .vacio { text-align: center; padding: 40px 16px; color: var(--tenue); list-style: none; }
@@ -463,3 +463,18 @@ app-tarjeta-gyp { display: block; }
 .va-ayuda { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--tenue); }
 .enlace { border: none; background: none; color: var(--primario); font-weight: 700; cursor: pointer; padding: 0 0 0 4px; }
 .va-profe { margin-top: auto; text-align: center; font-size: 13px; color: var(--tenue); padding: 12px; }
+
+/* ===== Reemplazar tarjeta ===== */
+.aviso-reemplazo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  background: color-mix(in srgb, var(--peligro) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--peligro) 30%, transparent);
+}
+.aviso-reemplazo strong { display: inline-flex; align-items: center; gap: 6px; }
+.aviso-reemplazo.listo { background: color-mix(in srgb, var(--ok) 12%, transparent); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.aviso-reemplazo.listo strong { color: var(--ok); }

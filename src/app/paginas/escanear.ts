@@ -7,7 +7,7 @@ import { Barra } from '../barra';
   selector: 'app-escanear',
   imports: [Barra],
   template: `
-    <app-barra titulo="Escanear tarjeta" subtitulo="Apunta al QR de la tarjeta" atras="/" />
+    <app-barra titulo="Escanear tarjeta" subtitulo="Apunta al QR de la tarjeta" />
     <main class="contenido">
       <div class="visor">
         <video #video playsinline muted></video>

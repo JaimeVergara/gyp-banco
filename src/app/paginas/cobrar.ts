@@ -20,7 +20,7 @@ const MOTIVOS: Record<Modo, string[]> = {
   selector: 'app-cobrar',
   imports: [FormsModule, RouterLink, Barra, Icono, TarjetaGyp, ListaMovimientos],
   template: `
-    <app-barra titulo="Tarjeta GYP" [subtitulo]="alumno()?.nombre ?? 'Leyendo tarjeta…'" atras="/" />
+    <app-barra titulo="Tarjeta GYP" [subtitulo]="alumno()?.nombre ?? 'Leyendo tarjeta…'" />
     <main class="contenido">
       @switch (estado()) {
         @case ('cargando') {

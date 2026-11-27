@@ -9,7 +9,7 @@ type Filtro = 'todos' | 'abonos' | 'cargos';
   selector: 'app-movimientos',
   imports: [Barra, ListaMovimientos],
   template: `
-    <app-barra titulo="Movimientos" subtitulo="Últimos 200" atras="/" />
+    <app-barra titulo="Movimientos" subtitulo="Últimos 200" />
     <main class="contenido">
       <div class="segmentado">
         <button [class.activo]="filtro() === 'todos'" (click)="filtro.set('todos')">Todos</button>

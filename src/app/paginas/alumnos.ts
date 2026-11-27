@@ -9,7 +9,7 @@ import { Alumno, Banco, formatoGyp, iniciales, tono } from '../banco';
   selector: 'app-alumnos',
   imports: [FormsModule, RouterLink, Barra, Icono],
   template: `
-    <app-barra titulo="Alumnos" [subtitulo]="alumnos().length + ' tarjetas'" atras="/" />
+    <app-barra titulo="Alumnos" [subtitulo]="alumnos().length + ' tarjetas'" />
     <main class="contenido">
       <div class="herramientas">
         <label class="buscador">

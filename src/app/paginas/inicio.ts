@@ -1,12 +1,12 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Barra } from '../barra';
-import { Icono } from '../icono';
-import { Alumno, Banco, formatoGyp, iniciales, Resumen, tono } from '../banco';
+import { ListaMovimientos } from '../lista-movimientos';
+import { Alumno, Banco, formatoGyp, iniciales, Movimiento, Resumen, tono } from '../banco';
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, Barra, Icono],
+  imports: [RouterLink, Barra, ListaMovimientos],
   template: `
     <app-barra titulo="Banco GYP" [subtitulo]="banco.usuario()" />
     <main class="contenido">
@@ -22,20 +22,6 @@ import { Alumno, Banco, formatoGyp, iniciales, Resumen, tono } from '../banco';
       @if (error()) {
         <p class="error">{{ error() }}</p>
       }
-
-      <h2 class="seccion">Dar GYP Dollars</h2>
-      <div class="acciones-grandes">
-        <div class="tarjeta accion">
-          <span class="burbuja"><app-icono nombre="nfc" /></span>
-          <strong>Tarjeta NFC</strong>
-          <p>Acerca el teléfono a la tarjeta del alumno y toca el aviso que aparece.</p>
-        </div>
-        <a class="tarjeta accion clicable" routerLink="/escanear">
-          <span class="burbuja"><app-icono nombre="qr" /></span>
-          <strong>Escanear QR</strong>
-          <p>Si el teléfono no lee NFC, usa la cámara con el QR de la tarjeta.</p>
-        </a>
-      </div>
 
       @if (top().length) {
         <h2 class="seccion">Top ahorradores</h2>
@@ -53,23 +39,8 @@ import { Alumno, Banco, formatoGyp, iniciales, Resumen, tono } from '../banco';
         </ol>
       }
 
-      <h2 class="seccion">Administrar</h2>
-      <a class="tarjeta fila clicable" routerLink="/alumnos">
-        <span class="burbuja"><app-icono nombre="personas" /></span>
-        <div>
-          <strong>Alumnos y tarjetas</strong>
-          <p>Agregar alumnos, URL para grabar la etiqueta y código QR</p>
-        </div>
-        <app-icono class="tenue" nombre="flecha" />
-      </a>
-      <a class="tarjeta fila clicable" routerLink="/movimientos">
-        <span class="burbuja"><app-icono nombre="lista" /></span>
-        <div>
-          <strong>Movimientos</strong>
-          <p>Historial de todos los abonos y cargos</p>
-        </div>
-        <app-icono class="tenue" nombre="flecha" />
-      </a>
+      <h2 class="seccion">Últimos movimientos</h2>
+      <app-lista-movimientos [movimientos]="recientes()" />
     </main>
   `,
 })
@@ -81,6 +52,7 @@ export class Inicio implements OnInit {
 
   readonly resumen = signal<Resumen | null>(null);
   readonly alumnos = signal<Alumno[]>([]);
+  readonly recientes = signal<Movimiento[]>([]);
   readonly error = signal('');
   readonly top = computed(() =>
     this.alumnos()
@@ -91,9 +63,14 @@ export class Inicio implements OnInit {
 
   async ngOnInit() {
     try {
-      const [resumen, alumnos] = await Promise.all([this.banco.resumen(), this.banco.listarAlumnos()]);
+      const [resumen, alumnos, recientes] = await Promise.all([
+        this.banco.resumen(),
+        this.banco.listarAlumnos(),
+        this.banco.movimientos({ limite: 5 }),
+      ]);
       this.resumen.set(resumen);
       this.alumnos.set(alumnos);
+      this.recientes.set(recientes);
     } catch (e) {
       this.error.set(`No se pudieron cargar los datos: ${(e as Error).message}`);
     }

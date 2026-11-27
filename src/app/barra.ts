@@ -1,18 +1,16 @@
 import { Component, inject, input } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
 import { Icono } from './icono';
 import { Banco } from './banco';
+import { Menu } from './menu-lateral';
 
 @Component({
   selector: 'app-barra',
-  imports: [RouterLink, Icono],
+  imports: [Icono],
   template: `
     <header class="barra">
-      @if (atras()) {
-        <a class="icono-btn" [routerLink]="atras()" aria-label="Volver"><app-icono nombre="atras" /></a>
-      } @else {
-        <span class="logo"><app-icono nombre="moneda" /></span>
-      }
+      <button class="icono-btn menu-btn" (click)="menu.alternar()" aria-label="Abrir menú" [attr.aria-expanded]="menu.abierto()">
+        <app-icono nombre="menu" />
+      </button>
       <div class="barra-titulo">
         <strong>{{ titulo() }}</strong>
         @if (subtitulo()) {
@@ -22,22 +20,13 @@ import { Banco } from './banco';
       @if (banco.demo()) {
         <span class="insignia demo">Demo</span>
       }
-      <button class="icono-btn" (click)="salir()" aria-label="Cerrar sesión" title="Cerrar sesión">
-        <app-icono nombre="salir" />
-      </button>
     </header>
   `,
 })
 export class Barra {
   protected banco = inject(Banco);
-  private router = inject(Router);
+  protected menu = inject(Menu);
 
   readonly titulo = input.required<string>();
   readonly subtitulo = input<string | null>();
-  readonly atras = input<string>();
-
-  async salir() {
-    await this.banco.salir();
-    this.router.navigateByUrl('/login');
-  }
 }

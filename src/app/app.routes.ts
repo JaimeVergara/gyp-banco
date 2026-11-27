@@ -6,6 +6,7 @@ import { Inicio } from './paginas/inicio';
 import { Cobrar } from './paginas/cobrar';
 import { Alumnos } from './paginas/alumnos';
 import { Movimientos } from './paginas/movimientos';
+import { MiTarjeta } from './paginas/mi-tarjeta';
 
 // Sin sesión → login, recordando a dónde volver (ej: la tarjeta leída).
 const conSesion: CanActivateFn = async (_ruta, estado) => {
@@ -14,11 +15,19 @@ const conSesion: CanActivateFn = async (_ruta, estado) => {
   return router.createUrlTree(['/login'], { queryParams: { volver: estado.url } });
 };
 
+// La etiqueta abre …/#/t/CODIGO. Profesor con sesión → pantalla para dar/cobrar.
+// Cualquier otra persona (el alumno) → su tarjeta en solo lectura.
+const tarjetaSegunSesion: CanActivateFn = async (ruta) => {
+  const router = inject(Router); // inject() debe ir antes de cualquier await
+  if (await inject(Banco).haySesion()) return true;
+  return router.createUrlTree(['/mi', ruta.paramMap.get('codigo')]);
+};
+
 export const routes: Routes = [
   { path: 'login', component: Login },
   { path: '', component: Inicio, canActivate: [conSesion] },
-  // La etiqueta NFC guarda: …/#/t/CODIGO
-  { path: 't/:codigo', component: Cobrar, canActivate: [conSesion] },
+  { path: 't/:codigo', component: Cobrar, canActivate: [tarjetaSegunSesion] },
+  { path: 'mi/:codigo', component: MiTarjeta },
   { path: 'alumnos', component: Alumnos, canActivate: [conSesion] },
   { path: 'movimientos', component: Movimientos, canActivate: [conSesion] },
   {

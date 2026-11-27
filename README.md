@@ -6,7 +6,10 @@ tarjetas bancarias. Usa la misma lógica que `nfc-verifica`: cada etiqueta guard
 tarjeta del alumno con su saldo y puedes **dar** o **cobrar** GYP Dollars en dos toques.
 
 - El saldo vive en la base de datos, no en la etiqueta: si alguien copia la etiqueta no puede crear dinero.
-- Solo usuarios con sesión (profesores) pueden ver tarjetas y mover saldo.
+- Solo las cuentas de la tabla `profesores` pueden ver alumnos y mover saldo (lo exige la base de datos).
+- **Vista del alumno**: si el alumno acerca *su propio* teléfono a la tarjeta, ve solo su tarjeta y su
+  saldo total (`…/#/mi/CODIGO`), sin ningún botón para modificar nada. La base de datos solo le permite
+  leer esa tarjeta mediante la función `ver_tarjeta`.
 - Cada abono o cargo queda en **Movimientos** con quién lo hizo, motivo y saldo final.
 - **Modo demo**: botón en el login para probar con alumnos inventados guardados solo en el navegador.
 
@@ -14,8 +17,11 @@ tarjeta del alumno con su saldo y puedes **dar** o **cobrar** GYP Dollars en dos
 1. Proyecto Supabase: **gyp-banco**.
 2. **SQL Editor** → pegar `supabase/esquema.sql` → Run. (Opcional: `supabase/datos-prueba.sql`.)
 3. **Authentication → Users → Add user**: crear las cuentas de los profesores.
-4. **Authentication → Sign In / Providers**: desactivar "Allow new users to sign up".
-5. `src/app/config.ts` ya apunta al proyecto gyp-banco.
+4. **SQL Editor** → pegar `supabase/seguridad.sql` → Run. Registra como profesores a las cuentas que
+   ya existen y deja todo bloqueado para el resto. Revisa la tabla `profesores`: borra a quien no sea profesor.
+   Para agregar un profesor después, ver el final de `seguridad.sql`.
+5. **Authentication → Sign In / Providers**: desactivar "Allow new users to sign up".
+6. `src/app/config.ts` ya apunta al proyecto gyp-banco.
 
 ## 2. Probar en el computador
 ```bash

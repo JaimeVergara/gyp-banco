@@ -67,7 +67,15 @@ export class Banco {
 
   async ingresar(correo: string, clave: string): Promise<string | null> {
     const { error } = await this.client.auth.signInWithPassword({ email: correo, password: clave });
-    return error ? 'Correo o contraseña incorrectos' : null;
+    if (error) return 'Correo o contraseña incorrectos';
+    // Solo cuentas autorizadas en la tabla "profesores". La base de datos lo exige igual;
+    // esto solo evita que una cuenta sin permiso entre a pantallas que no le sirven.
+    const { data: esProfesor, error: errorRol } = await this.client.rpc('es_profesor');
+    if (errorRol || !esProfesor) {
+      await this.client.auth.signOut();
+      return 'Esta cuenta no está autorizada como profesor';
+    }
+    return null;
   }
 
   entrarDemo() {
@@ -104,6 +112,21 @@ export class Banco {
     const { data, error } = await this.client.from('alumnos').select('*').eq('codigo', codigo).maybeSingle<Alumno>();
     if (error) throw error;
     return data;
+  }
+
+  /**
+   * Vista del alumno (sin cuenta): solo lectura de SU tarjeta, usando el código secreto
+   * de la etiqueta. No existe ningún camino desde aquí para modificar el saldo.
+   */
+  async verTarjeta(codigo: string): Promise<Alumno | null> {
+    if (this.demo()) {
+      const a = this.datosDemo().alumnos.find((x) => x.codigo === codigo);
+      return a ? { ...a } : null;
+    }
+    const { data, error } = await this.client.rpc('ver_tarjeta', { p_codigo: codigo });
+    if (error) throw error;
+    const fila = (data as Omit<Alumno, 'id' | 'codigo'>[] | null)?.[0];
+    return fila ? { id: '', codigo, nombre: fila.nombre, curso: fila.curso, saldo: fila.saldo, activo: fila.activo } : null;
   }
 
   async agregarAlumno(nombre: string, curso: string, saldoInicial = 0): Promise<Alumno> {
@@ -272,6 +295,7 @@ function traducirError(mensaje: string): string {
   if (mensaje.includes('saldo_insuficiente')) return 'Saldo insuficiente';
   if (mensaje.includes('tarjeta_bloqueada')) return 'La tarjeta está bloqueada';
   if (mensaje.includes('tarjeta_no_existe')) return 'Tarjeta no registrada';
+  if (mensaje.includes('sin_permiso')) return 'Tu cuenta no está autorizada como profesor';
   return mensaje;
 }
 

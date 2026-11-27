@@ -431,3 +431,35 @@ app-tarjeta-gyp { display: block; }
 .marco { position: absolute; inset: 18%; border-radius: 20px; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45); outline: 3px solid #fff; }
 .aviso { text-align: center; color: var(--tenue); }
 .aviso.error { color: var(--peligro); }
+
+/* ===== Vista del alumno (solo lectura) ===== */
+.vista-alumno {
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  padding-top: max(20px, env(safe-area-inset-top));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.va-cabecera { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+.va-saludo { font-size: 22px; }
+.va-total { padding: 22px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.va-total small { color: var(--tenue); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+.va-total strong {
+  font-size: clamp(44px, 14vw, 60px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  background: linear-gradient(135deg, var(--oro), #f97316);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.va-total.bloqueada strong { background: none; color: var(--tenue); }
+.va-total .error { margin-top: 10px; }
+.va-ayuda { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--tenue); }
+.enlace { border: none; background: none; color: var(--primario); font-weight: 700; cursor: pointer; padding: 0 0 0 4px; }
+.va-profe { margin-top: auto; text-align: center; font-size: 13px; color: var(--tenue); padding: 12px; }
